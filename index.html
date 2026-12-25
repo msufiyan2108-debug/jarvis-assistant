@@ -131,6 +131,31 @@ function respond(command) {
 
   let c = command.toLowerCase();
 
+  // Hindi commands
+if (c.includes("कितने बजे") || c.includes("समय बताओ")) {
+    let now = new Date().toLocaleTimeString("en-IN");
+    speak("Sir, abhi time hai " + now);
+    return;
+}
+
+if (c.includes("आज की तारीख") || c.includes("तारीख बताओ")) {
+    let today = new Date().toLocaleDateString("en-IN");
+    speak("Sir, aaj ki date hai " + today);
+    return;
+}
+
+if (c.includes("यूट्यूब खोलो")) {
+    speak("Opening YouTube, sir");
+    window.open("https://www.youtube.com", "_blank");
+    return;
+}
+
+if (c.includes("गूगल खोलो")) {
+    speak("Opening Google, sir");
+    window.open("https://www.google.com", "_blank");
+    return;
+}
+
   if (c.includes("hello") || c.includes("jarvis")) {
     speak("Hello sir. JARVIS is ready.");
   }
