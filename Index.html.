@@ -1,0 +1,244 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: radial-gradient(circle, #07314b, #020710 70%);
+  color: #42dfff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  min-height: 100vh;
+  padding: 25px 15px;
+}
+
+h1 {
+  letter-spacing: 8px;
+  text-shadow: 0 0 20px #00cfff;
+  margin-top: 25px;
+}
+
+p { color: #a4eaff; }
+
+#clock {
+  margin-top: 35px;
+  font-size: 22px;
+}
+
+.orb {
+  width: 210px;
+  height: 210px;
+  border: 3px solid #21dfff;
+  border-radius: 50%;
+  margin: 55px auto 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 25px #00cfff,
+  inset 0 0 25px #00cfff;
+  animation: glow 2s infinite;
+}
+
+.orb span {
+  font-size: 23px;
+  letter-spacing: 3px;
+}
+
+@keyframes glow {
+  50% {
+    box-shadow: 0 0 55px #00cfff,
+    inset 0 0 45px #00cfff;
+  }
+}
+
+button {
+  background: #06334a;
+  color: #75eaff;
+  border: 1px solid #25dfff;
+  border-radius: 30px;
+  padding: 15px 25px;
+  font-size: 16px;
+  margin: 10px;
+}
+
+#status {
+  margin-top: 30px;
+  color: white;
+}
+
+#reply {
+  margin: 25px auto;
+  max-width: 350px;
+  line-height: 1.6;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>J.A.R.V.I.S.</h1>
+<p>PERSONAL AI ASSISTANT</p>
+
+<div id="clock"></div>
+
+<div class="orb">
+  <span>JARVIS</span>
+</div>
+
+<div id="status">SYSTEM ONLINE</div>
+
+<button onclick="listen()">🎙 TALK TO JARVIS</button>
+
+<button onclick="speak('All systems are ready, sir.')">
+TEST VOICE
+</button>
+
+<div id="reply">Waiting for your command...</div>
+
+<script>
+
+const statusText = document.getElementById("status");
+const replyText = document.getElementById("reply");
+
+function updateClock() {
+  document.getElementById("clock").innerText =
+  new Date().toLocaleString("en-IN");
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+function speak(message) {
+  speechSynthesis.cancel();
+
+  let voice = new SpeechSynthesisUtterance(message);
+  voice.lang = "en-IN";
+  voice.rate = 0.95;
+
+  speechSynthesis.speak(voice);
+  replyText.innerText = message;
+}
+
+function respond(command) {
+
+  let c = command.toLowerCase();
+
+  if (c.includes("hello") || c.includes("jarvis")) {
+    speak("Hello sir. JARVIS is ready.");
+  }
+
+  else if (c.includes("time")) {
+    speak("The time is " +
+    new Date().toLocaleTimeString("en-IN"));
+  }
+
+  else if (c.includes("date")) {
+    speak("Today's date is " +
+    new Date().toLocaleDateString("en-IN"));
+  }
+
+  else if (c.includes("youtube")) {
+    speak("Opening YouTube sir.");
+    window.open("https://youtube.com", "_blank");
+  }
+
+  else if (c.includes("google")) {
+    speak("Opening Google sir.");
+    window.open("https://google.com", "_blank");
+  }
+else if (c.includes("remind me")) {
+  let message = c.replace("remind me", "").trim();
+
+  if (message) {
+    speak("Reminder set, sir. " + message);
+    setTimeout(() => {
+      speak("Sir, reminder: " + message);
+      alert("JARVIS Reminder: " + message);
+    }, 10000);
+  } else {
+    speak("What should I remind you about, sir?");
+  }
+}
+  else if (c.includes("joke")) {
+    speak("Why did the computer go to the doctor? Because it had a virus.");
+  }
+
+  else if (c.includes("how are you")) {
+    speak("I am functioning perfectly sir.");
+  }
+
+  else {
+    speak("Sorry sir. I don't understand this command yet.");
+  }
+
+  statusText.innerText = "SYSTEM ONLINE";
+}
+
+function listen() {
+
+  const Recognition =
+  window.SpeechRecognition ||
+  window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    replyText.innerText =
+    "Voice recognition not supported in this browser.";
+    return;
+  }
+
+  const recognition = new Recognition();
+
+  recognition.lang = "en-IN";
+  recognition.continuous = false;
+
+  statusText.innerText = "LISTENING...";
+
+  recognition.onresult = function(event) {
+    let command = event.results[0][0].transcript;
+    replyText.innerText = "You said: " + command;
+    respond(command);
+  };
+
+  recognition.onerror = function(event) {
+  statusText.innerText = "ERROR: " + event.error;
+  replyText.innerText = "Microphone error: " + event.error;
+};
+
+  recognition.onend = function() {
+    statusText.innerText = "SYSTEM ONLINE";
+  };
+
+  recognition.start();
+}
+
+</script>
+<script>
+function openYouTube() {
+  window.open("https://www.youtube.com", "_blank");
+}
+
+function searchGoogle() {
+  window.open("https://www.google.com", "_blank");
+}
+</script>
+<script>
+function setReminder(message, seconds) {
+  setTimeout(() => {
+    speak("Sir, reminder: " + message);
+    alert("JARVIS Reminder: " + message);
+  }, seconds * 1000);
+}
+</script>
+<button onclick="setReminder('Time to study, sir!', 10)">
+  TEST REMINDER
+</button>
+</body>
+</html>
